@@ -24,13 +24,13 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#1d1030f5;padding:12px 
 </style></head><body>
 <h1>Yusu Poll</h1>
 <p>Geef per vraag je <b>top 3</b>: tik eerst je nummer 1, dan 2, dan 3. Nog een keer tikken haalt iemand weg. Jezelf kiezen mag.</p>
-<p>Klaar? Druk op de groene knop, kies Stef in WhatsApp en stuur daarna in dezelfde chat de screenshots van je <b>hele Spotify Wrapped</b>.</p>
+<p>Klaar? Druk op de groene knop, kies <b>Stef</b> in WhatsApp (niet de groep, dan ziet niemand je antwoorden) en stuur daarna in dezelfde chat de screenshots van je <b>hele Spotify Wrapped</b>.</p>
 <div id="v"></div>
 <footer><button id="stuur" disabled></button><button id="kopie">WhatsApp opent niet? Kopieer je antwoorden</button></footer>
 <script>
-const NAMEN=["Bouke", "Bram", "David", "Imre", "Jens", "Sander", "Stef", "Tijn E.", "Tijn S.", "Tobias", "Tom K.", "Tom W."], VRAGEN=[{"t": "Wie raakt als eerste zijn fiets kwijt?", "vrij": false}, {"t": "Wie komt op zijn eigen bruiloft te laat?", "vrij": false}, {"t": "Wat is het ergste dat je op een Yusu-avond kwijt kunt raken?", "vrij": true}, {"t": "Wat werd er in Valencia het vaakst gezegd?", "vrij": true}, {"t": "Wie sliep het vaakst bij Kapel op de bank?", "vrij": false}, {"t": "Wie wordt als eerste vader?", "vrij": false}, {"t": "Wie gaat als eerste samenwonen in een gekocht huis?", "vrij": false}, {"t": "Wie begint ooit zijn eigen frietzaak?", "vrij": false}, {"t": "Wie gaat later het meeste verdienen?", "vrij": false}, {"t": "Wie doet na drie bier de gekste dingen?", "vrij": false}, {"t": "Wie zwetst het meest?", "vrij": false}, {"t": "Wie heeft in zijn hoofd al de meeste marathons gelopen?", "vrij": false}];
+const NAMEN=["Bouke", "Bram", "David", "Imre", "Jens", "Sander", "Stef", "Tijn E.", "Tijn S.", "Tobias", "Tom K.", "Tom W."], VRAGEN=[{"t": "Wie raakt als eerste zijn fiets kwijt?", "vrij": false}, {"t": "Wie komt op zijn eigen bruiloft te laat?", "vrij": false}, {"t": "Wat is het ergste dat je op een Yusu-avond kwijt kunt raken?", "vrij": true}, {"t": "Wat werd er in Valencia het vaakst gezegd?", "vrij": true}, {"t": "Wie sliep het vaakst bij Kapel op de bank?", "vrij": false}, {"t": "Wie wordt als eerste vader?", "vrij": false}, {"t": "Wie gaat als eerste samenwonen in een gekocht huis?", "vrij": false}, {"t": "Wie begint ooit zijn eigen frietzaak?", "vrij": false}, {"t": "Wie gaat later het meeste verdienen?", "vrij": false}, {"t": "Wie heeft na drie bier de meest impulsieve ideeën?", "vrij": false}, {"t": "Wie zwetst het meest?", "vrij": false}, {"t": "Wie emigreert als eerste naar het buitenland voor de liefde?", "vrij": false}];
 let d={wie:'',a:VRAGEN.map(q=>q.vrij?['','','']:[])};
-try{const o=JSON.parse(localStorage.getItem('yusupoll1'));if(o&&o.a.length===VRAGEN.length)d=o}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('yusupoll1'));if(o&&o.a.length===VRAGEN.length){d=o;const oud=o.v||[];VRAGEN.forEach((q,i)=>{if(o.v?oud[i]!==q.t:i===9||i===11)d.a[i]=[]})}}catch(e){}
 const el=(t,a={},...k)=>{const e=Object.assign(document.createElement(t),a);e.append(...k);return e};
 const vol=i=>d.a[i].filter(x=>x.trim()).length===3;
 const blokken=[];
@@ -47,8 +47,8 @@ function teken(){
  VRAGEN.forEach((q,i)=>{blokken[i].classList.toggle('klaar',vol(i));if(q.vrij)return;
   blokken[i].querySelectorAll('button').forEach((b,j)=>{const n=NAMEN[j],p=d.a[i].indexOf(n);b.classList.toggle('aan',p>=0);b.replaceChildren(...(p>=0?[el('b',{textContent:p+1}),n]:[n]))})});
  const n=VRAGEN.filter((_,i)=>vol(i)).length, klaar=d.wie&&n===VRAGEN.length, s=document.getElementById('stuur');
- s.disabled=!klaar;s.textContent=klaar?'Stuur naar Stef via WhatsApp':!d.wie?'Kies eerst wie je bent':'Nog '+(VRAGEN.length-n)+' vragen te gaan';
- localStorage.setItem('yusupoll1',JSON.stringify(d));
+ s.disabled=!klaar;s.textContent=klaar?'Stuur privé naar Stef':!d.wie?'Kies eerst wie je bent':'Nog '+(VRAGEN.length-n)+' vragen te gaan';
+ d.v=VRAGEN.map(q=>q.t);localStorage.setItem('yusupoll1',JSON.stringify(d));
 }
 const tekst=()=>'YUSU POLL van '+d.wie+'\n'+d.a.map((a,i)=>(i+1)+': '+a.map(x=>x.replace(/[|\n]/g,' ').trim()).join(' | ')).join('\n');
 document.getElementById('stuur').onclick=()=>location.href='https://wa.me/?text='+encodeURIComponent(tekst());

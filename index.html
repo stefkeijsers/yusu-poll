@@ -24,11 +24,10 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#1d1030f5;padding:12px 
 </style></head><body>
 <h1>Yusu Poll</h1>
 <p>Geef per vraag je <b>top 3</b>: tik eerst je nummer 1, dan 2, dan 3. Nog een keer tikken haalt iemand weg. Jezelf kiezen mag.</p>
-<p>Klaar? Druk op de groene knop. Niemand van de groep kan je antwoorden zien.</p>
-<p>Stuur daarna de screenshots van je <b>hele Spotify Wrapped</b> privé naar Stef.</p>
-<section id="na" hidden style="border-color:#3ddc84"><h2>Binnen! Nu nog je Wrapped.</h2><p>Stuur de screenshots privé naar Stef op WhatsApp (niet in de groep).</p></section>
+<p>Klaar? Druk op de groene knop en kies <b>Stef</b> in WhatsApp (niet de groep, dan ziet niemand je antwoorden).</p>
+<p>Stuur daarna in dat privégesprek de screenshots van je <b>hele Spotify Wrapped</b>.</p>
 <div id="v"></div>
-<footer><button id="stuur" disabled></button><button id="kopie">Versturen lukt niet? Kopieer je antwoorden</button></footer>
+<footer><button id="stuur" disabled></button><button id="kopie">WhatsApp opent niet? Kopieer je antwoorden</button></footer>
 <script>
 const NAMEN=["Bouke", "Bram", "David", "Imre", "Jens", "Sander", "Stef", "Tijn E.", "Tijn S.", "Tobias", "Tom K.", "Tom W."], VRAGEN=[{"t": "Wie raakt als eerste zijn fiets kwijt?"}, {"t": "Wie komt op zijn eigen bruiloft te laat?"}, {"t": "Wat is het ergste dat je op een Yusu-avond kwijt kunt raken?", "o": ["Je telefoon", "Je fiets", "Je sleutels", "Je schoenen", "Alle boys"]}, {"t": "Wat werd er in Valencia het vaakst gezegd?", "o": ["Waar is mandem?", "Gezellig!", "Mannen!", "Lekker hoor", "Nog eentje dan?"]}, {"t": "Wie sliep het vaakst bij Kapel op de bank?"}, {"t": "Wie wordt als eerste vader?"}, {"t": "Wie gaat als eerste samenwonen in een gekocht huis?"}, {"t": "Wie begint ooit zijn eigen frietzaak?"}, {"t": "Wie gaat later het meeste verdienen?"}, {"t": "Wie heeft na drie bier de meest impulsieve ideeën?"}, {"t": "Wie zwetst het meest?"}, {"t": "Wie emigreert als eerste naar het buitenland voor de liefde?"}];
 const opties=q=>q.o||NAMEN;
@@ -37,7 +36,6 @@ try{const o=JSON.parse(localStorage.getItem('yusupoll1'));if(o&&o.a.length===VRA
 const el=(t,a={},...k)=>{const e=Object.assign(document.createElement(t),a);e.append(...k);return e};
 const vol=i=>d.a[i].length===3;
 const blokken=[];
-let verstuurd=localStorage.getItem('yusuverstuurd')||'';
 function sectie(label,titel){const s=el('section',{},el('h2',{},el('small',{textContent:label}),titel));v.append(s);return s}
 const v=document.getElementById('v');
 const wie=sectie('EERST','Wie ben jij?'), wc=el('div',{className:'chips'});wie.append(wc);
@@ -50,19 +48,11 @@ function teken(){
  VRAGEN.forEach((q,i)=>{blokken[i].classList.toggle('klaar',vol(i));
   blokken[i].querySelectorAll('button').forEach((b,j)=>{const n=opties(q)[j],p=d.a[i].indexOf(n);b.classList.toggle('aan',p>=0);b.replaceChildren(...(p>=0?[el('b',{textContent:p+1}),n]:[n]))})});
  const n=VRAGEN.filter((_,i)=>vol(i)).length, klaar=d.wie&&n===VRAGEN.length, s=document.getElementById('stuur');
- s.disabled=!klaar;s.textContent=klaar?(verstuurd===code()?'Verstuurd ✓ Dank je!':'Verstuur mijn antwoorden'):!d.wie?'Kies eerst wie je bent':'Nog '+(VRAGEN.length-n)+' vragen te gaan';
+ s.disabled=!klaar;s.textContent=klaar?'Stuur privé naar Stef':!d.wie?'Kies eerst wie je bent':'Nog '+(VRAGEN.length-n)+' vragen te gaan';
  d.v=VRAGEN.map(q=>q.t);localStorage.setItem('yusupoll1',JSON.stringify(d));
 }
 const tekst=()=>'YUSU POLL van '+d.wie+'\n'+d.a.map((a,i)=>(i+1)+': '+a.map(x=>x).join(' | ')).join('\n');
-const PUB='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnM0eFpl00NDVS0H15uo8/bqwwkGpy6g5cKi072z3XPhVxxYEbMAaLK7qlSYwwtMgdi8/Ls2a9hvrvHX5G3AZcEBkQSB58kTYVksQX6vsPRfZdgXSHKK8A2FKUIgMTJdR51x05o5flcgO22sznm9qsOByWXT7wQwSyBNASVzkXge/h3fPRWQiopnEDCvPsz5N8/zqxfnjB+nLt+k2suVE8IcD7LHNBtMyami0Fu0NRF7qARIUHuL0T9sWWJWl19nmPcxzb529NtO9ohiWoPGqNyVEnuX+lYhDU9tH62GopbBDMKFnw5z7VCn1oUqfrIMa2eG+e9Riv5jwQ5QcSn4Q9QIDAQAB', ONDERWERP='yp-b2391cc3a33d96bbac11';
-const code=()=>NAMEN.indexOf(d.wie)+';'+d.a.map((a,i)=>a.map(x=>opties(VRAGEN[i]).indexOf(x)).join('.')).join(';');
-const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-document.getElementById('stuur').onclick=async()=>{const s=document.getElementById('stuur'),c=code();if(verstuurd===c)return;s.disabled=true;s.textContent='Bezig...';
- try{const k=await crypto.subtle.importKey('spki',b64(PUB),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-  const g=new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(c)));
-  const r=await fetch('https://ntfy.sh/'+ONDERWERP,{method:'POST',body:btoa(String.fromCharCode(...g))});if(!r.ok)throw 0;
-  verstuurd=c;try{localStorage.setItem('yusuverstuurd',c)}catch(e){}teken();document.getElementById('na').hidden=false}
- catch(e){teken();alert('Versturen lukte niet. Gebruik de link onder de knop: kopieer je antwoorden en stuur ze privé naar Stef.')}};
+document.getElementById('stuur').onclick=()=>location.href='https://wa.me/?text='+encodeURIComponent(tekst());
 document.getElementById('kopie').onclick=e=>navigator.clipboard.writeText(tekst()).then(()=>e.target.textContent='Gekopieerd, plak het in de chat met Stef');
 teken();
 </script></body></html>
